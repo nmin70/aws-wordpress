@@ -46,6 +46,6 @@ resource "aws_subnet" "private-subnet-1c" {
 
   tags = {
     Name        = "wordpress-private-subnet-1c"
-    Project     = "menta"
+    Project     = "your-project-name"
   }
 }

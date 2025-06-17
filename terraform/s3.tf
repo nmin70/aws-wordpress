@@ -1,12 +1,12 @@
 #-----------------------------------
 # S3バケット設定（WordPress Media用）
 #-----------------------------------
-# bucket名: wordpress-s3-menta
+# bucket名: your-wordpress-media-bucket
 resource "aws_s3_bucket" "wordpress-s3" {
-  bucket        = "wordpress-s3-menta"
+  bucket        = "your-wordpress-media-bucket"
   force_destroy = true  
   tags = {
-    Name = "wordpress-s3-menta"
+    Name = "your-wordpress-media-bucket"
   }
 }
 

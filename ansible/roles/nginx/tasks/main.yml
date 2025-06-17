@@ -22,7 +22,7 @@
 # ------------------------------------------------------------
 - name: Create web directory
   ansible.builtin.file:
-    path: /var/www/nmin
+    path: /var/www/your-domain
     state: directory
     owner: nginx
     group: nginx

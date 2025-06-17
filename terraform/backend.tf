@@ -8,12 +8,11 @@ terraform {
       version = "~> 5.0"
     }
   }
-
   backend "s3" {
-    bucket  = "tfstate-nmin-sandbox"
+    bucket  = "your-terraform-state-bucket"
     key     = "wordpress/wordpress.tfstate"
     region  = "us-east-1"
-    profile = "menta"
+    profile = "your-aws-profile"
     encrypt = true
   }
 }
@@ -23,10 +22,10 @@ terraform {
 #-----------------------------------
 provider "aws" {
   region  = "us-east-1"
-  profile = "menta"
+  profile = "your-aws-profile"
   default_tags {
     tags = {
-      Project = "menta"
+      Project = "your-project-name"
     }
   }
 }

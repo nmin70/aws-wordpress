@@ -4,10 +4,10 @@
 data "terraform_remote_state" "vpc" {
   backend = "s3"
   config = {
-    bucket  = "tfstate-nmin-sandbox"
+    bucket  = "your-terraform-state-bucket"
     key     = "wordpress/vpc/wordpress_vpc.tfstate"
     region  = "us-east-1"
-    profile = "menta"
+    profile = "your-aws-profile"
   }
 }
 
@@ -36,5 +36,5 @@ data "aws_iam_policy" "secretsmanager_policy" {
 # Route53 ホストゾーン参照
 #-----------------------------------
 data "aws_route53_zone" "route53_zone" {
-  name = "nmin.jp"
+  name = "your-domain.com"
 }
