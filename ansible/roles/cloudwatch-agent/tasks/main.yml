@@ -1,0 +1,27 @@
+---
+# ------------------------------------------------------------
+# Install Amazon CloudWatch Agent
+# ------------------------------------------------------------
+- name: Install CloudWatch Agent
+  dnf:
+    name: amazon-cloudwatch-agent
+    state: present
+
+# ------------------------------------------------------------
+# Start and enable CloudWatch Agent
+# ------------------------------------------------------------
+- name: Start and enable CloudWatch Agent
+  systemd:
+    name: amazon-cloudwatch-agent
+    state: started
+    enabled: yes
+
+# ------------------------------------------------------------
+# Configure CloudWatch Agent
+# ------------------------------------------------------------
+- name: Copy CloudWatch Agent configuration
+  copy:
+    src: amazon-cloudwatch-agent.json
+    dest: /opt/aws/amazon-cloudwatch-agent/etc/amazon-cloudwatch-agent.json
+    mode: '0644'
+  notify: restart cloudwatch agent

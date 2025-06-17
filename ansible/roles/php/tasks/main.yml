@@ -1,0 +1,63 @@
+---
+# ------------------------------------------------------------
+# PHP-FPMと基本モジュールのインストール
+# ------------------------------------------------------------
+- name: Install PHP-FPM and essential modules
+  ansible.builtin.dnf:
+    name:
+      - php-fpm
+      - php-cli
+      - php-mysqlnd
+      - php-gd
+      - php-xml
+      - php-mbstring
+      - php-curl
+      - php-zip
+      - php-opcache
+    state: present
+
+# ------------------------------------------------------------
+# PHP-FPMサービスの開始・有効化
+# ------------------------------------------------------------
+- name: Start and enable PHP-FPM service
+  ansible.builtin.service:
+    name: php-fpm
+    state: started
+    enabled: true
+
+# ------------------------------------------------------------
+# PHP-FPMソケットディレクトリの作成
+# ------------------------------------------------------------
+- name: Create PHP-FPM socket directory
+  ansible.builtin.file:
+    path: /var/run/php-fpm
+    state: directory
+    owner: nginx
+    group: nginx
+    mode: '0755'
+
+# ------------------------------------------------------------
+# PHP-FPM設定
+# ------------------------------------------------------------
+- name: Copy PHP-FPM pool configuration
+  ansible.builtin.copy:
+    src: "www.conf"
+    dest: "/etc/php-fpm.d/www.conf"
+    owner: root
+    group: root
+    mode: '0644'
+    backup: yes
+
+# ------------------------------------------------------------
+# PHP設定
+# ------------------------------------------------------------
+- name: Copy PHP custom configuration
+  ansible.builtin.copy:
+    src: "php.ini"
+    dest: "/etc/php.d/php.ini"
+    owner: root
+    group: root
+    mode: '0644'
+    backup: yes
+  notify: Restart php-fpm
+

@@ -1,0 +1,12 @@
+---
+- hosts: wordpress
+  become: true
+  vars_files:
+    - roles/mysql/vars/secret.yml
+  roles:
+    - setup
+    - nginx
+    - php
+    - mysql
+    - wordpress
+    - cloudwatch-agent

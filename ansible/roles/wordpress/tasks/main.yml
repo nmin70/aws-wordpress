@@ -1,0 +1,68 @@
+---
+# ------------------------------------------------------------
+# WordPressのダウンロード
+# ------------------------------------------------------------
+- name: Download WordPress
+  ansible.builtin.get_url:
+    url: https://wordpress.org/latest.tar.gz
+    dest: /tmp/wordpress.tar.gz
+    mode: '0644'
+
+- name: Extract WordPress
+  ansible.builtin.unarchive:
+    src: /tmp/wordpress.tar.gz
+    dest: /tmp/
+    remote_src: yes
+
+- name: Copy WordPress files to web directory
+  ansible.builtin.copy:
+    src: /tmp/wordpress/
+    dest: /var/www/nmin/
+    remote_src: yes
+    owner: nginx
+    group: nginx
+    mode: preserve
+
+- name: Set correct permissions for WordPress directory
+  ansible.builtin.file:
+    path: /var/www/nmin
+    state: directory
+    owner: nginx
+    group: nginx
+    mode: '0755'
+    recurse: yes
+
+- name: Clean up WordPress temporary files
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: absent
+  loop:
+    - /tmp/wordpress.tar.gz
+    - /tmp/wordpress
+
+# ------------------------------------------------------------
+# WordPressの設定ファイルの更新
+# ------------------------------------------------------------
+- name: Copy wp-config.php template to target
+  ansible.builtin.copy:
+    src: wp-config.php
+    dest: /var/www/nmin/wp-config.php
+    owner: nginx
+    group: nginx
+    mode: '0644'
+
+- name: Configure WordPress database settings
+  ansible.builtin.lineinfile:
+    path: /var/www/nmin/wp-config.php
+    regexp: "{{ item.regexp }}"
+    line: "{{ item.line }}"
+    backup: yes
+  loop:
+    - { regexp: "define\\( 'DB_NAME'", line: "define( 'DB_NAME', '{{ wordpress_db_name }}' );" }
+    - { regexp: "define\\( 'DB_USER'", line: "define( 'DB_USER', '{{ wordpress_db_user }}' );" }
+    - { regexp: "define\\( 'DB_PASSWORD'", line: "define( 'DB_PASSWORD', '{{ wordpress_db_password }}' );" }
+    - { regexp: "define\\( 'DB_HOST'", line: "define( 'DB_HOST', '{{ wordpress_db_endpoint }}:{{ wordpress_db_port }}' );" }
+    - { regexp: "define\\( 'DB_CHARSET'", line: "define( 'DB_CHARSET', 'utf8mb4' );" }
+  notify: 
+    - Restart nginx
+    - Restart php-fpm

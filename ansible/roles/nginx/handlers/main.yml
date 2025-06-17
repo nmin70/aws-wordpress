@@ -1,0 +1,9 @@
+# roles/nginx/handlers/main.yml
+---
+# ------------------------------------------------------------
+# NGINXの再起動
+# ------------------------------------------------------------
+- name: Restart nginx
+  ansible.builtin.service:
+    name: nginx
+    state: restarted

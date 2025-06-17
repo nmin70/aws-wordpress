@@ -1,0 +1,36 @@
+---
+# ------------------------------------------------------------
+# dnf update & upgrade
+# ------------------------------------------------------------
+- name: Update all packages to the latest version
+  ansible.builtin.dnf:
+    name: '*'
+    state: latest
+
+# ------------------------------------------------------------
+# chrony
+# ------------------------------------------------------------
+- name: Install chrony
+  ansible.builtin.dnf:
+    name: chrony
+    state: present
+
+- name: Start and enable chronyd service
+  ansible.builtin.systemd:
+    name: chronyd
+    state: started
+    enabled: true
+
+# ------------------------------------------------------------
+# rsyslog
+# ------------------------------------------------------------
+- name: Install rsyslog
+  ansible.builtin.dnf:
+    name: rsyslog
+    state: present
+
+- name: Start and enable rsyslog
+  ansible.builtin.systemd:
+    name: rsyslog
+    state: started
+    enabled: true

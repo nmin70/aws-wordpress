@@ -1,0 +1,7 @@
+---
+# WordPress Database Configuration
+wordpress_db_name: "{{ rds_wp_database }}"
+wordpress_db_user: "{{ rds_wp_user }}"
+wordpress_db_password: "{{ rds_wp_password }}"
+wordpress_db_endpoint: "{{ rds_db_endpoint }}"
+wordpress_db_port: "{{ rds_db_port }}"
