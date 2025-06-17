@@ -10,6 +10,9 @@ Terraform and Ansible configuration files for building a WordPress site on AWS.
 - **SSL**: ACM Certificate
 
 ## Architecture
+![構成図](https://github.com/user-attachments/assets/95fa7ce4-2904-468b-ac61-70a980f889fe)
+
+
 - **VPC**: Multi-AZ configuration
 - **EC2**: WordPress servers (2 instances behind ALB)
 - **RDS**: MySQL (in private subnet)
