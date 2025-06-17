@@ -30,6 +30,7 @@ AWS上にWordPressサイトを構築するためのTerraformとAnsibleの設定�
 | ファイル | 設定項目 |
 |---------|---------|
 | `terraform/backend.tf` | S3バケット名、AWSプロファイル |
+| `terraform/vpc/backend.tf` | VPC名、AWSプロファイル |
 | `terraform/data.tf` | ドメイン名 |
 | `terraform/s3.tf` | S3バケット名 |
 | `ansible/ansible.cfg` | AWSプロファイル |
@@ -39,6 +40,10 @@ AWS上にWordPressサイトを構築するためのTerraformとAnsibleの設定�
 ```bash
 # AWS CLI設定
 aws configure --profile your-aws-profile
+
+# リポジトリクローン
+git clone https://github.com/n-has3/aws-wordpress.git
+cd aws-wordpress
 
 # VPC作成
 cd terraform/vpc

@@ -17,7 +17,7 @@ resource "aws_route53_record" "cert_validation" {
 
 resource "aws_route53_record" "route53_a_record" {
   zone_id = data.aws_route53_zone.route53_zone.zone_id
-  name    = "your-domain.com"
+  name    = "your-domain.com"  # TODO: Change this
   type    = "A"
 
   alias {

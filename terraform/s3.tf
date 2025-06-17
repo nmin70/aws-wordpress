@@ -1,8 +1,8 @@
 resource "aws_s3_bucket" "wordpress-s3" {
-  bucket        = "your-wordpress-media-bucket"
+  bucket        = "your-wordpress-media-bucket"  # TODO: Change this
   force_destroy = true  
   tags = {
-    Name = "your-wordpress-media-bucket"
+    Name = "your-wordpress-media-bucket"  # TODO: Change this
   }
 }
 

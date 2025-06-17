@@ -13,7 +13,7 @@
 
 - name: Create web directory
   ansible.builtin.file:
-    path: /var/www/your-domain
+    path: /var/www/your-domain  # TODO: Change this
     state: directory
     owner: nginx
     group: nginx

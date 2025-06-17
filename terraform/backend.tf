@@ -4,17 +4,17 @@ terraform {
       source  = "hashicorp/aws"
       version = "~> 5.0"
     }
-  }
+  }  
   backend "s3" {
-    bucket  = "your-terraform-state-bucket"
+    bucket  = "your-terraform-state-bucket"  # TODO: Change this
     key     = "wordpress/wordpress.tfstate"
     region  = "us-east-1"
-    profile = "your-aws-profile"
+    profile = "your-aws-profile"  # TODO: Change this
     encrypt = true
   }
 }
 
 provider "aws" {
   region  = "us-east-1"
-  profile = "your-aws-profile"
+  profile = "your-aws-profile"  # TODO: Change this
 }

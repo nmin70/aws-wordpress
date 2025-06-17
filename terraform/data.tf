@@ -1,10 +1,10 @@
 data "terraform_remote_state" "vpc" {
   backend = "s3"
   config = {
-    bucket  = "your-terraform-state-bucket"
+    bucket  = "your-terraform-state-bucket"  # TODO: Change this
     key     = "wordpress/vpc/wordpress_vpc.tfstate"
-    region  = "us-east-1"
-    profile = "your-aws-profile"
+    region  = "us-east-1"  # TODO: Change this
+    profile = "your-aws-profile"  # TODO: Change this
   }
 }
 
@@ -21,5 +21,5 @@ data "aws_iam_policy" "secretsmanager_policy" {
 }
 
 data "aws_route53_zone" "route53_zone" {
-  name = "your-domain.com"
+  name = "your-domain.com"  # TODO: Change this
 }
