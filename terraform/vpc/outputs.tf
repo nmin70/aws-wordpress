@@ -1,6 +1,3 @@
-#-----------------------------------
-# Outputs
-#-----------------------------------
 output "vpc" {
     description = "Information about VPC"
     value = {
@@ -9,7 +6,6 @@ output "vpc" {
         default_route_table_id = aws_vpc.vpc.default_route_table_id
     }
 }
-
 
 output "subnets" {
     description = "Information about subnets"

@@ -1,6 +1,3 @@
-#-----------------------------------
-# Terraformの設定
-#-----------------------------------
 terraform {
   required_providers {
     aws = {
@@ -17,15 +14,7 @@ terraform {
   }
 }
 
-#-----------------------------------
-# AWSプロバイダーの設定
-#-----------------------------------
 provider "aws" {
   region  = "us-east-1"
   profile = "your-aws-profile"
-  default_tags {
-    tags = {
-      Project = "your-project-name"
-    }
-  }
 }

@@ -1,15 +1,9 @@
 ---
-# ------------------------------------------------------------
-# NGINXをインストール
-# ------------------------------------------------------------
 - name: Install NGINX
   ansible.builtin.dnf:
     name: nginx
     state: present
 
-# ------------------------------------------------------------
-# NGINXの開始/有効化
-# ------------------------------------------------------------
 - name: Start and enable NGINX service
   ansible.builtin.service:
     name: nginx
@@ -17,9 +11,6 @@
     enabled: true
   ignore_errors: true
 
-# ------------------------------------------------------------
-# Webディレクトリの作成
-# ------------------------------------------------------------
 - name: Create web directory
   ansible.builtin.file:
     path: /var/www/your-domain
@@ -28,9 +19,6 @@
     group: nginx
     mode: '0755'
 
-# ------------------------------------------------------------
-# nginx.confを配置
-# ------------------------------------------------------------
 - name: Copy NGINX main configuration file
   ansible.builtin.copy:
     src: "nginx.conf"
@@ -39,9 +27,6 @@
     group: root
     mode: '0644'
 
-# ------------------------------------------------------------
-# conf.d配下のファイルを配置
-# ------------------------------------------------------------
 - name: Copy NGINX configuration files from conf.d
   ansible.builtin.copy:
     src: "conf.d/wordpress.conf"

@@ -2,7 +2,7 @@
 - hosts: wordpress
   become: true
   vars_files:
-    - roles/mysql/vars/secret.yml
+    - vars/secret.yml
   roles:
     - setup
     - nginx

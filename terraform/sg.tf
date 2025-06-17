@@ -1,6 +1,3 @@
-#-----------------------------------
-# ELB
-#-----------------------------------
 resource "aws_security_group" "elb" {
   name        = "elb-sg"
   description = "ELB security group"
@@ -47,10 +44,6 @@ resource "aws_vpc_security_group_egress_rule" "elb_egress_http_to_app" {
   }
 }
 
-
-#-----------------------------------
-# App
-#-----------------------------------
 resource "aws_security_group" "app" {
   name        = "app-sg"
   description = "App security group"
@@ -83,9 +76,6 @@ resource "aws_vpc_security_group_egress_rule" "app_egress_allow_all" {
   }
 }
 
-#-----------------------------------
-# RDS
-#-----------------------------------
 resource "aws_security_group" "rds" {
   name        = "rds-sg"
   description = "RDS security group"

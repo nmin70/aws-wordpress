@@ -1,6 +1,3 @@
-# ------------------------------------------------------------
-#  RDSインスタンス  
-# ------------------------------------------------------------
 locals {
   rds_secret = jsondecode(
     aws_secretsmanager_secret_version.rds_admin_password.secret_string
@@ -29,9 +26,6 @@ resource "aws_db_instance" "rds" {
   backup_retention_period = 7 
 }
 
-# ------------------------------------------------------------  
-# サブネットグループ
-# ------------------------------------------------------------
 resource "aws_db_subnet_group" "rds_subnet_group" {
   name = "wordpress-rds-subnet-group"
   subnet_ids = [

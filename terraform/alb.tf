@@ -1,6 +1,3 @@
-# ------------------------------------------------------------
-# ALB
-# ------------------------------------------------------------
 resource "aws_lb" "alb" {
   name               = "wordpress-alb"
   load_balancer_type = "application"
@@ -19,9 +16,6 @@ resource "aws_lb" "alb" {
   }
 }
 
-# ------------------------------------------------------------
-# リスナー
-# ------------------------------------------------------------
 resource "aws_lb_listener" "http" {
   load_balancer_arn = aws_lb.alb.arn
   protocol          = "HTTP"
@@ -54,9 +48,6 @@ resource "aws_lb_listener" "https" {
   
 }
 
-# ------------------------------------------------------------
-# ターゲットグループ
-# ------------------------------------------------------------
 resource "aws_lb_target_group" "alb-tg" {
   name     = "wordpress-alb-tg"
   target_type      = "instance"

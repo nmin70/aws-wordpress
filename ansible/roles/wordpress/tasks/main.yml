@@ -1,7 +1,4 @@
 ---
-# ------------------------------------------------------------
-# WordPressのダウンロード
-# ------------------------------------------------------------
 - name: Download WordPress
   ansible.builtin.get_url:
     url: https://wordpress.org/latest.tar.gz
@@ -40,9 +37,6 @@
     - /tmp/wordpress.tar.gz
     - /tmp/wordpress
 
-# ------------------------------------------------------------
-# WordPressの設定ファイルの更新
-# ------------------------------------------------------------
 - name: Copy wp-config.php template to target
   ansible.builtin.copy:
     src: wp-config.php
@@ -58,10 +52,10 @@
     line: "{{ item.line }}"
     backup: yes
   loop:
-    - { regexp: "define\\( 'DB_NAME'", line: "define( 'DB_NAME', '{{ wordpress_db_name }}' );" }
-    - { regexp: "define\\( 'DB_USER'", line: "define( 'DB_USER', '{{ wordpress_db_user }}' );" }
-    - { regexp: "define\\( 'DB_PASSWORD'", line: "define( 'DB_PASSWORD', '{{ wordpress_db_password }}' );" }
-    - { regexp: "define\\( 'DB_HOST'", line: "define( 'DB_HOST', '{{ wordpress_db_endpoint }}:{{ wordpress_db_port }}' );" }
+    - { regexp: "define\\( 'DB_NAME'", line: "define( 'DB_NAME', '{{ rds_wp_database }}' );" }
+    - { regexp: "define\\( 'DB_USER'", line: "define( 'DB_USER', '{{ rds_wp_user }}' );" }
+    - { regexp: "define\\( 'DB_PASSWORD'", line: "define( 'DB_PASSWORD', '{{ rds_wp_password }}' );" }
+    - { regexp: "define\\( 'DB_HOST'", line: "define( 'DB_HOST', '{{ rds_db_endpoint }}:{{ rds_db_port }}' );" }
     - { regexp: "define\\( 'DB_CHARSET'", line: "define( 'DB_CHARSET', 'utf8mb4' );" }
   notify: 
     - Restart nginx

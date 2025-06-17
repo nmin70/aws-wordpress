@@ -1,7 +1,3 @@
-#-----------------------------------
-# S3バケット設定（WordPress Media用）
-#-----------------------------------
-# bucket名: your-wordpress-media-bucket
 resource "aws_s3_bucket" "wordpress-s3" {
   bucket        = "your-wordpress-media-bucket"
   force_destroy = true  
@@ -10,7 +6,6 @@ resource "aws_s3_bucket" "wordpress-s3" {
   }
 }
 
-# パブリックアクセス設定
 resource "aws_s3_bucket_public_access_block" "wordpress-private" {
   bucket                  = aws_s3_bucket.wordpress-s3.id
   block_public_acls       = false
@@ -19,7 +14,6 @@ resource "aws_s3_bucket_public_access_block" "wordpress-private" {
   restrict_public_buckets = false
 }
 
-# サーバーサイド暗号化設定（SSE-S3）
 resource "aws_s3_bucket_server_side_encryption_configuration" "wordpress-encryption" {
   bucket = aws_s3_bucket.wordpress-s3.id
   rule {
@@ -29,7 +23,6 @@ resource "aws_s3_bucket_server_side_encryption_configuration" "wordpress-encrypt
   }
 }
 
-# バージョニング設定
 resource "aws_s3_bucket_versioning" "wordpress-versioning" {
   bucket = aws_s3_bucket.wordpress-s3.id
   versioning_configuration {
@@ -37,7 +30,6 @@ resource "aws_s3_bucket_versioning" "wordpress-versioning" {
   }
 }
 
-# オブジェクト所有権設定
 resource "aws_s3_bucket_ownership_controls" "wordpress_bucket_ownership" {
   bucket = aws_s3_bucket.wordpress-s3.id
 
@@ -46,7 +38,6 @@ resource "aws_s3_bucket_ownership_controls" "wordpress_bucket_ownership" {
   }
 }
 
-# バケットポリシー
 resource "aws_s3_bucket_policy" "wordpress_bucket_policy" {
   bucket = aws_s3_bucket.wordpress-s3.id
 

@@ -1,7 +1,3 @@
-#-----------------------------------
-# Route Table (Public)
-#-----------------------------------
-# route-igw
 resource "aws_route_table" "public-rt" {
   vpc_id = aws_vpc.vpc.id
 
@@ -14,10 +10,7 @@ resource "aws_route_table" "public-rt" {
     Name        = "wordpress-route-igw"
   }
 }
-#-----------------------------------
-# Route Table (Private)
-#-----------------------------------
-# private
+
 resource "aws_route_table" "private-rt" {
   vpc_id = aws_vpc.vpc.id
 
@@ -31,10 +24,6 @@ resource "aws_route_table" "private-rt" {
   }
 }
 
-#-----------------------------------
-# Default Route Table
-#-----------------------------------
-# default
 resource "aws_default_route_table" "default-rt" {
   default_route_table_id = aws_vpc.vpc.default_route_table_id
   
