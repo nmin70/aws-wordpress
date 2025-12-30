@@ -20,7 +20,7 @@ resource "aws_iam_role" "ec2_role" {
   })
 
   tags = {
-    tag-key = "ec2_ssm_role_wordpress"  # TODO: Change this
+    tag-key = var.iam_tag_key
   }
 }
 

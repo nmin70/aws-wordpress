@@ -6,15 +6,15 @@ terraform {
     }
   }    
   backend "s3" {
-    bucket         = "your-terraform-state-bucket"  # TODO: Change this
+    bucket         = "your-terraform-state-bucket"
     key            = "wordpress/vpc/wordpress_vpc.tfstate"
     region         = "us-east-1" 
-    profile        = "your-aws-profile"  # TODO: Change this
+    profile        = "your-aws-profile"
     encrypt        = true
   }
 }
 
 provider "aws" {
-    region = "us-east-1"
-    profile = "your-aws-profile"  # TODO: Change this
+    region = var.aws_region
+    profile = var.aws_profile
 }

@@ -29,45 +29,27 @@ TerraformとAnsibleを使用して、AWS上にWordPressサイトを構築する�
 
 ## 構築手順
 
-### 1. 設定ファイルの編集
+### 1. 設定ファイルの準備
 
-環境に合わせて、以下の設定ファイルを編集します。
-**⚠️ 重要: `# TODO: Change this` と記載された箇所をデプロイ前に必ず変更してください。**
-
-| ファイル | 設定項目 |
-|:---|:---|
-| `terraform/backend.tf` | S3バケット名, AWSプロファイル, リージョン |
-| `terraform/vpc/backend.tf` | S3バケット名, AWSプロファイル, リージョン |
-| `terraform/data.tf` | S3バケット名, AWSプロファイル, リージョン, ドメイン名 |
-| `terraform/acm.tf` | ドメイン名 |
-| `terraform/route53.tf` | ドメイン名 |
-| `terraform/s3.tf` | S3バケット名 |
-| `terraform/iam.tf` | タグ名 |
-| `ansible/inventories/inventories.yml` | インスタンスID, リージョン, S3バケット名 |
-| `ansible/vars/secret.yml` | RDSエンドポイント, 各種パスワード |
-| `ansible/roles/nginx/tasks/main.yml` | ドメイン名 |
-| `ansible/roles/wordpress/tasks/main.yml` | ドメイン名 |
-| `ansible/roles/nginx/files/conf.d/wordpress.conf` | ドメイン名 |
-
-```bash
-# 変更が必要な箇所を検索
-grep -r "# TODO: Change this" terraform/ ansible/
-```
+- Terraform: `terraform/terraform.tfvars.example` を `terraform.tfvars` にコピーして値を埋める。VPC側も同様に `terraform/vpc/terraform.tfvars.example` をコピー。
+- Terraformバックエンド: `terraform/backend.hcl` と `terraform/vpc/backend.hcl` に State用S3バケット/リージョン/プロファイルを設定。
+- Ansible: `ansible/group_vars/all.yml` にドメイン・リージョン・RDSエンドポイントなどを記入。パスワードは `ansible/vars/secret.yml` に記入（vault不要）。
+- インベントリ: `ansible/inventories/inventories.yml` の `ansible_host` にEC2インスタンスIDを入力。
 
 ### 2. インフラのデプロイ (Terraform)
 
 ```bash
-# AWSプロファイル設定
+# AWSプロファイル設定（必要なら）
 export AWS_PROFILE=your-aws-profile
 
 # 1. VPCの作成
 cd terraform/vpc
-terraform init
+terraform init -backend-config=backend.hcl
 terraform apply
 
 # 2. その他リソースの作成
 cd ../
-terraform init
+terraform init -backend-config=backend.hcl
 terraform apply
 ```
 
@@ -89,7 +71,7 @@ aws rds describe-db-instances \
   --output text
 ```
 
-取得した値を `ansible/inventories/inventories.yml` と `ansible/vars/secret.yml` に設定してください。
+  取得した値を `ansible/inventories/inventories.yml`（インスタンスID）と `ansible/group_vars/all.yml`（RDSエンドポイント）に設定し、パスワードは `ansible/vars/secret.yml` に記入してください。
 
 ### 4. アプリケーションのデプロイ (Ansible)
 

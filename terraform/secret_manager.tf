@@ -7,9 +7,9 @@ resource "aws_secretsmanager_secret" "rds_admin_password" {
 resource "aws_secretsmanager_secret_version" "rds_admin_password" {
   secret_id     = aws_secretsmanager_secret.rds_admin_password.id
   secret_string = jsonencode({
-    username = "admin"
-    password = "dummypassword"
-    db_name  = "wordpress"
+    username = var.rds_admin_username
+    password = var.rds_admin_password
+    db_name  = var.rds_admin_db_name
   })
 
   lifecycle {
