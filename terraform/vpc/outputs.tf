@@ -7,6 +7,7 @@ output "vpc" {
     }
 }
 
+
 output "subnets" {
     description = "Information about subnets"
     value = {

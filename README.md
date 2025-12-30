@@ -1,114 +1,90 @@
-# AWS WordPress Infrastructure
+# AWS WordPress 構築
 
-Terraform and Ansible configuration files for building a WordPress site on AWS.
+TerraformとAnsibleを使用して、AWS上にWordPressサイトを構築するための設定ファイルです。
 
-## Environment
+## 構成
+
 - **OS**: Amazon Linux 2023
-- **Web Server**: Nginx
+- **Webサーバー**: Nginx
 - **PHP**: 8.2
-- **Database**: MySQL 8.0 (RDS)
-- **SSL**: ACM Certificate
+- **データベース**: MySQL 8.0 (RDS)
+- **SSL**: ACM (AWS Certificate Manager)
 
-## Architecture
-![構成図](https://github.com/user-attachments/assets/95fa7ce4-2904-468b-ac61-70a980f889fe)
+### アーキテクチャ図
+![構成図](img/image.png)
 
+- **VPC**: マルチAZ構成
+- **EC2**: WordPressサーバー (ALB配下に2台)
+- **RDS**: MySQL (プライベートサブネットに配置)
+- **ALB**: HTTPS対応
+- **Route 53**: DNS管理
+- **S3**: メディアファイル保存 (wp-offload-media)
 
-- **VPC**: Multi-AZ configuration
-- **EC2**: WordPress servers (2 instances behind ALB)
-- **RDS**: MySQL (in private subnet)
-- **ALB**: HTTPS support
-- **Route53**: DNS management
-- **S3**: Media file storage (wp-offload-media)
+## 前提条件
 
-## Prerequisites
-- AWS CLI configured
-- Terraform installed
-- Ansible installed
-- Custom domain registered (managed by Route53)
+- AWS CLI設定済み
+- Terraformインストール済み
+- Ansibleインストール済み
+- カスタムドメイン取得済み (Route 53で管理)
 
-## Setup
+## 構築手順
 
-### 1. Configuration
-Edit the following configuration files to match your environment.
+### 1. 設定ファイルの準備
 
-**⚠️ Important: Be sure to change the sections marked with `# TODO: Change this` before deployment**
+- Terraform: `terraform/terraform.tfvars.example` と `terraform/vpc/terraform.tfvars.example` をコピーして `.tfvars` を作成。  
+必要に応じて `terraform/backend.tf` / `terraform/vpc/backend.tf` の state バケットやプロファイルを調整。
+- Ansible: `ansible/group_vars/all.example.yml` を `group_vars/all.yml` に、`ansible/vars/secret.yml.example` を `vars/secret.yml` にコピーして値を設定。
+- インベントリ: [ansible/inventories/inventories.yml](ansible/inventories/inventories.yml) の `ansible_host` にEC2インスタンスIDを入力。
 
-| File | Configuration Items |
-|------|-------------------|
-| `terraform/backend.tf` | S3 bucket name, AWS profile, region |
-| `terraform/vpc/backend.tf` | S3 bucket name, AWS profile, region |
-| `terraform/data.tf` | S3 bucket name, AWS profile, region, domain name |
-| `terraform/acm.tf` | Domain name |
-| `terraform/route53.tf` | Domain name |
-| `terraform/s3.tf` | S3 bucket name |
-| `terraform/iam.tf` | Tag name |
-| `ansible/inventories/inventories.yml` | Instance IDs, region, S3 bucket name |
-| `ansible/vars/secret.yml` | RDS endpoint, passwords |
-| `ansible/roles/nginx/tasks/main.yml` | Domain name |
-| `ansible/roles/wordpress/tasks/main.yml` | Domain name |
-| `ansible/roles/nginx/files/conf.d/wordpress.conf` | Domain name |
+### 2. インフラのデプロイ (Terraform)
 
 ```bash
-# Check TODO sections
-grep -r "# TODO: Change this" terraform/ ansible/
-```
+# AWSプロファイル設定（必要なら）
+export AWS_PROFILE=your-aws-profile
 
-### 2. Deploy Infrastructure
-```bash
-# Configure AWS CLI
-aws configure --profile your-aws-profile
-
-# Clone repository
-git clone https://github.com/n-has3/aws-wordpress.git
-cd aws-wordpress
-
-# Create VPC
+# 1. VPCの作成
 cd terraform/vpc
 terraform init
-terraform plan
 terraform apply
 
-# Create other resources
+# 2. その他リソースの作成
 cd ../
 terraform init
-terraform plan
 terraform apply
 ```
 
-### 3. Post-Deploy Setup
+### 3. デプロイ後の設定
+
+Terraformのデプロイ完了後、Ansibleの設定ファイルを更新します。
+
 ```bash
-# Get EC2 instance IDs
+# EC2インスタンスIDの取得
 aws ec2 describe-instances \
   --filters "Name=tag:Name,Values=wordpress-ec2-*" \
   --query 'Reservations[].Instances[].InstanceId' \
   --output table
 
-# Configure inventories.yml
-vim ansible/inventories/inventories.yml
-
-# Get RDS endpoint
+# RDSエンドポイントの取得
 aws rds describe-db-instances \
   --db-instance-identifier wordpress-rds \
   --query 'DBInstances[0].Endpoint.Address' \
   --output text
-
-# Configure secret.yml
-vim ansible/vars/secret.yml
 ```
 
-### 4. Deploy Application
+  取得した値を `ansible/inventories/inventories.yml`（インスタンスID）と `ansible/group_vars/all.yml`（RDSエンドポイント）に設定し、パスワードは `ansible/vars/secret.yml` に記入してください。
+
+### 4. アプリケーションのデプロイ (Ansible)
+
 ```bash
 cd ansible
 
-# Dry run
+# Dry run (実行内容の確認)
 ansible-playbook wordpress_al2023.yml -C
 
-# Execute
+# 実行
 ansible-playbook wordpress_al2023.yml
 ```
 
-### 5. Access WordPress
-Access `https://your-domain.com` in your browser and complete the WordPress setup.
+### 5. WordPressへのアクセス
 
-## Security
-- Add sensitive files to `.gitignore`
+ブラウザで `https://your-domain.com` にアクセスし、WordPressの初期設定を完了してください。

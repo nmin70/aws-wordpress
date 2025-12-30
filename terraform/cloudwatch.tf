@@ -7,6 +7,7 @@ resource "aws_cloudwatch_log_group" "nginx_access" {
   }
 }
 
+
 resource "aws_cloudwatch_log_group" "nginx_error" {
   name              = "/aws/ec2/nginx/error"
   retention_in_days = 7
@@ -16,6 +17,7 @@ resource "aws_cloudwatch_log_group" "nginx_error" {
   }
 }
 
+
 resource "aws_cloudwatch_log_group" "php_fpm_error" {
   name              = "/aws/ec2/php-fpm/error"
   retention_in_days = 7
@@ -24,6 +26,7 @@ resource "aws_cloudwatch_log_group" "php_fpm_error" {
     Name = "php-fpm-error-logs"
   }
 }
+
 
 resource "aws_cloudwatch_log_group" "sshd" {
   name              = "/aws/ec2/sshd"

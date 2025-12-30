@@ -13,7 +13,7 @@
 
 - name: Create web directory
   ansible.builtin.file:
-    path: /var/www/your-domain  # TODO: Change this
+    path: "{{ web_root }}"
     state: directory
     owner: nginx
     group: nginx
@@ -28,8 +28,8 @@
     mode: '0644'
 
 - name: Copy NGINX configuration files from conf.d
-  ansible.builtin.copy:
-    src: "conf.d/wordpress.conf"
+  ansible.builtin.template:
+    src: "wordpress.conf.j2"
     dest: "/etc/nginx/conf.d/wordpress.conf"
     owner: root
     group: root

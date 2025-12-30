@@ -1,0 +1,27 @@
+terraform {
+  required_providers {
+    aws = {
+      source  = "hashicorp/aws"
+      version = "~> 5.0"
+    }
+  }
+  
+  backend "s3" {
+    bucket         = "your-terraform-state-bucket"
+    key            = "wordpress/vpc/your-key.tfstate"
+    region         = "your-aws-region"
+    profile        = "your-aws-profile"
+    encrypt        = true
+  }
+}
+
+
+provider "aws" {
+  region  = "your-aws-region"
+  profile = "your-aws-profile"
+  default_tags {
+    tags = {
+      Project = "your-project"
+    }
+  }
+}

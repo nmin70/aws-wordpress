@@ -1,10 +1,10 @@
 resource "aws_acm_certificate" "cert" {
-  domain_name               = "*.your-domain.com"  # TODO: Change this
-  subject_alternative_names = ["your-domain.com"]  # TODO: Change this
+  domain_name               = "*.${var.domain}"
+  subject_alternative_names = [var.domain]
   validation_method         = "DNS"
 
   tags = {
-    Name = "wordpress-acm"  # TODO: Change this
+    Name = var.acm_name_tag
   }
 }
 

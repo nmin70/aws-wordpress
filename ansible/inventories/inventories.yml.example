@@ -1,0 +1,6 @@
+wordpress:
+  hosts:
+    wordpress-1:
+      ansible_host: your-instance-id-1
+    wordpress-2:
+      ansible_host: your-instance-id-2

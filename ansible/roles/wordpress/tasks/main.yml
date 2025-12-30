@@ -14,7 +14,7 @@
 - name: Copy WordPress files to web directory
   ansible.builtin.copy:
     src: /tmp/wordpress/
-    dest: /var/www/your-domain/  # TODO: Change this
+    dest: "{{ web_root }}/"
     remote_src: yes
     owner: nginx
     group: nginx
@@ -22,7 +22,7 @@
 
 - name: Set correct permissions for WordPress directory
   ansible.builtin.file:
-    path: /var/www/your-domain  # TODO: Change this
+    path: "{{ web_root }}"
     state: directory
     owner: nginx
     group: nginx
@@ -40,14 +40,14 @@
 - name: Copy wp-config.php template to target
   ansible.builtin.copy:
     src: wp-config.php
-    dest: /var/www/your-domain/wp-config.php  # TODO: Change this
+    dest: "{{ web_root }}/wp-config.php"
     owner: nginx
     group: nginx
     mode: '0644'
 
 - name: Configure WordPress database settings
   ansible.builtin.lineinfile:
-    path: /var/www/your-domain/wp-config.php  # TODO: Change this
+    path: "{{ web_root }}/wp-config.php"
     regexp: "{{ item.regexp }}"
     line: "{{ item.line }}"
     backup: yes
