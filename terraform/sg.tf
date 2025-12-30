@@ -44,6 +44,7 @@ resource "aws_vpc_security_group_egress_rule" "elb_egress_http_to_app" {
   }
 }
 
+
 resource "aws_security_group" "app" {
   name        = "app-sg"
   description = "App security group"

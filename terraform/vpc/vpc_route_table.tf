@@ -10,7 +10,6 @@ resource "aws_route_table" "public-rt" {
     Name        = "wordpress-route-igw"
   }
 }
-
 resource "aws_route_table" "private-rt" {
   vpc_id = aws_vpc.vpc.id
 

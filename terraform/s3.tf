@@ -1,3 +1,4 @@
+
 resource "aws_s3_bucket" "wordpress-s3" {
   bucket        = var.media_bucket
   force_destroy = true  
@@ -6,6 +7,7 @@ resource "aws_s3_bucket" "wordpress-s3" {
   }
 }
 
+ 
 resource "aws_s3_bucket_public_access_block" "wordpress-private" {
   bucket                  = aws_s3_bucket.wordpress-s3.id
   block_public_acls       = false
@@ -14,6 +16,7 @@ resource "aws_s3_bucket_public_access_block" "wordpress-private" {
   restrict_public_buckets = false
 }
 
+ 
 resource "aws_s3_bucket_server_side_encryption_configuration" "wordpress-encryption" {
   bucket = aws_s3_bucket.wordpress-s3.id
   rule {
@@ -23,6 +26,7 @@ resource "aws_s3_bucket_server_side_encryption_configuration" "wordpress-encrypt
   }
 }
 
+ 
 resource "aws_s3_bucket_versioning" "wordpress-versioning" {
   bucket = aws_s3_bucket.wordpress-s3.id
   versioning_configuration {
@@ -30,6 +34,7 @@ resource "aws_s3_bucket_versioning" "wordpress-versioning" {
   }
 }
 
+ 
 resource "aws_s3_bucket_ownership_controls" "wordpress_bucket_ownership" {
   bucket = aws_s3_bucket.wordpress-s3.id
 
@@ -38,6 +43,7 @@ resource "aws_s3_bucket_ownership_controls" "wordpress_bucket_ownership" {
   }
 }
 
+ 
 resource "aws_s3_bucket_policy" "wordpress_bucket_policy" {
   bucket = aws_s3_bucket.wordpress-s3.id
 

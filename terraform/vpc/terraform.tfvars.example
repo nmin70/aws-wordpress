@@ -1,3 +1,4 @@
 aws_profile  = "your-aws-profile"
 aws_region   = "us-east-1"
+project_tag  = "wordpress"
 state_bucket = "your-terraform-state-bucket"

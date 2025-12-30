@@ -1,6 +1,7 @@
 variable "aws_profile" {
   description = "AWS CLI profile name"
   type        = string
+  default     = "menta"
 }
 
 variable "aws_region" {
@@ -9,19 +10,28 @@ variable "aws_region" {
   default     = "us-east-1"
 }
 
+variable "project_tag" {
+  description = "Default Project tag value"
+  type        = string
+  default     = "menta"
+}
+
 variable "state_bucket" {
   description = "S3 bucket for Terraform remote state"
   type        = string
+  default     = "tfstate-nmin-sandbox"
 }
 
 variable "domain" {
   description = "Primary domain (e.g., example.com)"
   type        = string
+  default     = "nmin.jp"
 }
 
 variable "media_bucket" {
   description = "S3 bucket name for WordPress media"
   type        = string
+  default     = "wordpress-s3-menta"
 }
 
 variable "iam_tag_key" {
@@ -33,7 +43,7 @@ variable "iam_tag_key" {
 variable "acm_name_tag" {
   description = "Tag value for ACM certificate Name"
   type        = string
-  default     = "wordpress-acm"
+  default     = "nmin-jp-acm"
 }
 
 variable "rds_admin_username" {
@@ -45,6 +55,7 @@ variable "rds_admin_username" {
 variable "rds_admin_password" {
   description = "Admin password for RDS (stored in Secrets Manager)"
   type        = string
+  default     = "dummypassword"
   sensitive   = true
 }
 

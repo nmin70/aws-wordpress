@@ -1,7 +1,7 @@
 resource "aws_secretsmanager_secret" "rds_admin_password" {
   name        = "rds-mysql-admin"
   description = "RDS mysql admin password"
-  recovery_window_in_days = 0
+  recovery_window_in_days = 0 
 }
 
 resource "aws_secretsmanager_secret_version" "rds_admin_password" {
