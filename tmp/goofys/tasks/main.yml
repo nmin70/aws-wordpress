@@ -1,0 +1,221 @@
+---
+- name: Install fuse for goofys
+  ansible.builtin.dnf:
+    name: fuse
+    state: present
+
+- name: Download goofys binary
+  ansible.builtin.get_url:
+    url: https://github.com/kahing/goofys/releases/latest/download/goofys
+    dest: /usr/local/bin/goofys-bin
+    mode: '0755'
+
+- name: Install goofys wrapper with AWS config environment
+  ansible.builtin.copy:
+    dest: /usr/local/bin/goofys
+    mode: '0755'
+    content: |
+      #!/usr/bin/env bash
+      set -euo pipefail
+
+      export HOME=/root
+      export AWS_SDK_LOAD_CONFIG=1
+      export PATH="/usr/local/bin:${PATH}"
+
+      exec /usr/local/bin/goofys-bin --profile default "$@"
+
+- name: Ensure user_allow_other is enabled in fuse.conf
+  ansible.builtin.lineinfile:
+    path: /etc/fuse.conf
+    regexp: '^#?user_allow_other'
+    line: 'user_allow_other'
+    state: present
+    create: yes
+
+- name: Create a symlink for mount.fuse.goofys
+  ansible.builtin.file:
+    src: /usr/local/bin/goofys
+    dest: /sbin/mount.fuse.goofys
+    state: link
+    force: yes
+
+- name: Create a symlink for mount.goofys
+  ansible.builtin.file:
+    src: /usr/local/bin/goofys
+    dest: /sbin/mount.goofys
+    state: link
+    force: yes
+
+- name: Create uploads directory for mounting
+  ansible.builtin.file:
+    path: "{{ web_root }}/wp-content/uploads"
+    state: directory
+    owner: nginx
+    group: nginx
+    mode: '0755'
+
+- name: Get nginx user info
+  ansible.builtin.getent:
+    database: passwd
+    key: nginx
+
+- name: Create .aws directory for root
+  ansible.builtin.file:
+    path: /root/.aws
+    state: directory
+    mode: '0700'
+
+- name: Ensure empty shared credentials file is absent
+  ansible.builtin.file:
+    path: /root/.aws/credentials
+    state: absent
+
+- name: Install EC2 instance credential helper for goofys
+  ansible.builtin.copy:
+    dest: /usr/local/bin/ec2-instance-credentials
+    mode: '0755'
+    content: |
+      #!/usr/bin/env bash
+      set -euo pipefail
+
+      token=$(curl -fsS -X PUT "http://169.254.169.254/latest/api/token" \
+        -H "X-aws-ec2-metadata-token-ttl-seconds: 21600")
+      role_name=$(curl -fsS -H "X-aws-ec2-metadata-token: ${token}" \
+        "http://169.254.169.254/latest/meta-data/iam/security-credentials/")
+      creds=$(curl -fsS -H "X-aws-ec2-metadata-token: ${token}" \
+        "http://169.254.169.254/latest/meta-data/iam/security-credentials/${role_name}")
+
+      python3 - "$creds" <<'PY'
+      import json
+      import sys
+
+      metadata = json.loads(sys.argv[1])
+      print(json.dumps({
+          "Version": 1,
+          "AccessKeyId": metadata["AccessKeyId"],
+          "SecretAccessKey": metadata["SecretAccessKey"],
+          "SessionToken": metadata["Token"],
+          "Expiration": metadata["Expiration"],
+      }))
+      PY
+
+- name: Configure AWS shared config for goofys
+  ansible.builtin.copy:
+    dest: /root/.aws/config
+    mode: '0600'
+    content: |
+      [default]
+      region = {{ aws_region }}
+      credential_process = /usr/local/bin/ec2-instance-credentials
+
+- name: Verify EC2 instance credentials are available from shell
+  ansible.builtin.shell: /usr/local/bin/ec2-instance-credentials >/dev/null
+  args:
+    executable: /bin/bash
+  environment:
+    HOME: /root
+    PATH: "/usr/local/bin:{{ ansible_env.PATH | default('/usr/bin:/bin') }}"
+    AWS_REGION: "{{ aws_region }}"
+    AWS_SDK_LOAD_CONFIG: "1"
+  changed_when: false
+  no_log: true
+
+- name: Remove legacy goofys fstab entry if present
+  ansible.builtin.lineinfile:
+    path: /etc/fstab
+    regexp: '^goofys#{{ s3_media_bucket | regex_escape }}\s+{{ (web_root + "/wp-content/uploads") | regex_escape }}\s+'
+    state: absent
+
+- name: Check whether uploads directory is already mounted
+  ansible.builtin.command: mountpoint -q {{ web_root }}/wp-content/uploads
+  register: uploads_mountpoint
+  changed_when: false
+  failed_when: false
+
+- name: Unmount existing uploads mount before managing it with systemd
+  ansible.builtin.command: umount {{ web_root }}/wp-content/uploads
+  when: uploads_mountpoint.rc == 0
+
+- name: Install systemd unit for goofys mount
+  ansible.builtin.copy:
+    dest: /etc/systemd/system/goofys-wordpress.service
+    mode: '0644'
+    content: |
+      [Unit]
+      Description=Mount S3 bucket for WordPress uploads with goofys
+      Wants=network-online.target
+      After=network-online.target
+
+      [Service]
+      Type=simple
+      Environment=HOME=/root
+      Environment=AWS_REGION={{ aws_region }}
+      Environment=AWS_SDK_LOAD_CONFIG=1
+      ExecStart=/usr/local/bin/goofys --dir-mode=0755 --file-mode=0664 --uid={{ getent_passwd['nginx'][1] }} --gid={{ getent_passwd['nginx'][2] }} --region={{ aws_region }} {{ s3_media_bucket }} {{ web_root }}/wp-content/uploads
+      ExecStop=/usr/bin/env bash -lc 'if command -v fusermount3 >/dev/null 2>&1; then fusermount3 -u {{ web_root }}/wp-content/uploads; else fusermount -u {{ web_root }}/wp-content/uploads; fi'
+      Restart=on-failure
+      RestartSec=5
+
+      [Install]
+      WantedBy=multi-user.target
+
+- name: Reload systemd after goofys unit changes
+  ansible.builtin.systemd:
+    daemon_reload: true
+
+- name: Ensure goofys service is enabled and started
+  ansible.builtin.systemd:
+    name: goofys-wordpress.service
+    enabled: true
+    state: restarted
+
+- name: Verify uploads directory is a mountpoint
+  ansible.builtin.command: mountpoint -q {{ web_root }}/wp-content/uploads
+  register: uploads_mountpoint
+  changed_when: false
+
+- name: Check if AWS CLI is available for S3 validation
+  ansible.builtin.command: /usr/bin/env bash -lc 'command -v aws'
+  register: aws_cli_check
+  changed_when: false
+  failed_when: false
+
+- name: Set probe object key for goofys validation
+  ansible.builtin.set_fact:
+    goofys_probe_key: ".goofys-probe-{{ inventory_hostname }}"
+
+- name: Write probe file into uploads mount
+  ansible.builtin.copy:
+    dest: "{{ web_root }}/wp-content/uploads/{{ goofys_probe_key }}"
+    content: "goofys probe {{ ansible_date_time.iso8601 }}\n"
+    owner: nginx
+    group: nginx
+    mode: '0644'
+
+- name: Verify probe object exists in S3 bucket
+  ansible.builtin.command: >-
+    aws s3api head-object
+    --bucket {{ s3_media_bucket }}
+    --key {{ goofys_probe_key }}
+    --region {{ aws_region }}
+  register: s3_probe_check
+  changed_when: false
+  when: aws_cli_check.rc == 0
+
+- name: Warn when AWS CLI is unavailable and S3 probe check is skipped
+  ansible.builtin.debug:
+    msg: "AWS CLI is not available on host; skipped direct S3 probe check."
+  when: aws_cli_check.rc != 0
+
+- name: Remove probe file from uploads mount
+  ansible.builtin.file:
+    path: "{{ web_root }}/wp-content/uploads/{{ goofys_probe_key }}"
+    state: absent
+
+- name: Ensure S3 probe validation succeeded when AWS CLI is present
+  ansible.builtin.assert:
+    that:
+      - s3_probe_check.rc == 0
+    fail_msg: "goofys mount exists but S3 object check failed. Verify IAM role and goofys runtime credentials."
+  when: aws_cli_check.rc == 0
+

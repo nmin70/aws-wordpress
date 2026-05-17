@@ -1,1 +1,30 @@
+# IntelliJ / JetBrains
+.idea/
+*.iml
+*.ipr
+*.iws
+
+# VS Code
 .vscode/
+
+# Terraform root
+# Terraform - ignore generated files but keep selected repo files
+/terraform/*
+!/terraform/.terraform/
+!/terraform/.terraform.lock.hcl
+
+# Terraform VPC - same pattern for vpc subfolder
+/terraform/vpc/*
+!/terraform/vpc/.terraform/
+!/terraform/vpc/.terraform.lock.hcl
+
+# Ansible secrets (do not commit secrets)
+ansible/vars/secret.yml
+
+# temp and local artifacts
+/tmp/
+
+# Local terraform state / caches (ignore by pattern)
+*.tfstate
+*.tfstate.*
+.terraform/
