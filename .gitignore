@@ -28,3 +28,4 @@ ansible/vars/secret.yml
 *.tfstate
 *.tfstate.*
 .terraform/
+terraform/.terraform.lock.hcl

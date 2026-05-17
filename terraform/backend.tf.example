@@ -1,6 +1,6 @@
-#-----------------------------------
-# Terraformの設定
-#-----------------------------------
+# ============================================================
+# Terraform backend
+# ============================================================
 terraform {
   required_providers {
     aws = {
@@ -10,23 +10,18 @@ terraform {
   }
 
   backend "s3" {
-    bucket  = "s3-tf-your-profile"
-    key     = "projects/aws-wordpress/vpc.tfstate"
+    bucket  = "your-terraform-state-bucket"
+    key     = "aws-wordpress/wordpress.tfstate"
     region  = "us-east-1"
     profile = "your-profile"
     encrypt = true
   }
 }
 
-#-----------------------------------
-# AWSプロバイダーの設定
-#-----------------------------------
+# ============================================================
+# AWS provider
+# ============================================================
 provider "aws" {
   region  = "us-east-1"
   profile = "your-profile"
-  default_tags {
-    tags = {
-      Project = "wp-aws"
-    }
-  }
 }

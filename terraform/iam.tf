@@ -1,9 +1,13 @@
-
+# ============================================================
+# IAM resources
+# ============================================================
+# Instance profile
 resource "aws_iam_instance_profile" "ec2_profile" {
   name = "ec2_profile"
   role = aws_iam_role.ec2_role.name
 }
 
+# Role
 resource "aws_iam_role" "ec2_role" {
   name = "ec2_role"
   assume_role_policy = jsonencode({
@@ -19,12 +23,9 @@ resource "aws_iam_role" "ec2_role" {
       },
     ]
   })
-
-  tags = {
-    tag-key = var.iam_tag_key
-  }
 }
 
+# Policy attachments
 resource "aws_iam_role_policy_attachment" "ec2_ssm_policy_attachment" {
   role       = aws_iam_role.ec2_role.name
   policy_arn = data.aws_iam_policy.ec2_ssm_policy.arn

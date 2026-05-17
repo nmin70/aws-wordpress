@@ -1,3 +1,7 @@
+# ============================================================
+# Route tables
+# ============================================================
+# Public route table
 resource "aws_route_table" "public-rt" {
   vpc_id = aws_vpc.vpc.id
 
@@ -7,26 +11,19 @@ resource "aws_route_table" "public-rt" {
   }
 
   tags = {
-    Name        = "wordpress-route-igw"
+    Name = "${var.project_tag}-route-igw"
   }
 }
+# Private route table
 resource "aws_route_table" "private-rt" {
   vpc_id = aws_vpc.vpc.id
 
   route {
-    cidr_block = "10.0.0.0/16"  
-    gateway_id = "local"       
+    cidr_block = var.cidr_block
+    gateway_id = "local"
   }
 
   tags = {
-    Name        = "wordpress-route-private"
-  }
-}
-
-resource "aws_default_route_table" "default-rt" {
-  default_route_table_id = aws_vpc.vpc.default_route_table_id
-  
-  tags = {
-    Name        = "wordpress-default-rt"
+    Name = "${var.project_tag}-route-private"
   }
 }

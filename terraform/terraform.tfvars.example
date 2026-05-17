@@ -1,13 +1,78 @@
-aws_profile  = "your-aws-profile"
-aws_region   = "us-east-1"
-project_tag  = "wordpress"
-state_bucket = "your-terraform-state-bucket"
 
+# ============================================================
+# Core
+# ============================================================
+project_tag = "example-project"
+
+# ============================================================
+# AWS provider
+# ============================================================
+aws_profile = "your-aws-profile"
+aws_region  = "us-east-1"
+
+# ============================================================
+# AWS state (vpc)
+# ============================================================
+state_bucket = "your-terraform-state-bucket"
+state_key    = "aws-wordpress/vpc.tfstate"
+
+# ============================================================
+# DNS / certificate
+# ============================================================
 domain       = "example.com"
-media_bucket = "example-media-bucket"
-iam_tag_key  = "ec2_ssm_role_wordpress"
 acm_name_tag = "example-acm"
 
-rds_admin_username = "admin"
-rds_admin_password = "change-me"
-rds_admin_db_name  = "wordpress"
+# ============================================================
+# Compute / EC2
+# ============================================================
+# AMI
+amazonlinux_ami = "/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-6.1-x86_64"
+
+# Instance
+ec2_instance_type = "t2.micro"
+instance_count    = 2
+root_volume_size  = 8
+root_volume_type  = "gp3"
+ec2_user          = "ec2-user"
+
+# ============================================================
+# WordPress
+# ============================================================
+media_bucket = "example-media-bucket"
+wp_user      = "wp_user"
+
+# ============================================================
+# RDS
+# ============================================================
+rds_admin_username            = "admin"
+rds_admin_password            = "change-me"
+rds_admin_db_name             = "wordpress"
+rds_engine                    = "mysql"
+rds_engine_version            = "8.0"
+rds_instance_class            = "db.t3.micro"
+rds_allocated_storage         = 20
+rds_storage_tupe              = "gp2"
+rds_snapshot_retention_period = 7
+
+# ============================================================
+# Observability
+# ============================================================
+cloudwatch_log_groups = {
+  nginx_access = {
+	name      = "/aws/ec2/nginx/access"
+	retention = 7
+	tag_name  = "nginx-access-logs"
+  }
+  nginx_error = {
+	name      = "/aws/ec2/nginx/error"
+	retention = 7
+	tag_name  = "nginx-error-logs"
+  }
+}
+
+# ============================================================
+# Ansible
+# ============================================================
+ansible_ssm_bucket = "your-ansible-ssm-bucket"
+rds_wp_password   = "change-me"
+

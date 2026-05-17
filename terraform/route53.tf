@@ -1,4 +1,7 @@
- 
+# ============================================================
+# Route53 records
+# ============================================================
+# ACM validation records
 resource "aws_route53_record" "cert_validation" {
   for_each = {
     for item in aws_acm_certificate.cert.domain_validation_options : item.domain_name => {
@@ -17,6 +20,7 @@ resource "aws_route53_record" "cert_validation" {
 }
 
 
+# Apex A record
 resource "aws_route53_record" "route53_a_record" {
   zone_id = data.aws_route53_zone.route53_zone.zone_id
   name    = var.domain

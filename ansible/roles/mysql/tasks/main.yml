@@ -9,19 +9,21 @@
     name: PyMySQL
     state: present
     executable: pip3
+  ignore_errors: yes
 
 - name: Ensure wordpress database exists
   ansible.builtin.mysql_db:
-    login_host: "{{ rds_db_endpoint }}"
+    login_host: "{{ rds_db_endpoint | regex_replace(':[0-9]+$', '') }}"
     login_port: "{{ rds_db_port }}"
     login_user: "{{ rds_db_user }}"
     login_password: "{{ rds_db_password }}"
     name: "{{ rds_wp_database }}"
     state: present
+  ignore_errors: yes
 
 - name: Create wp user
   ansible.builtin.mysql_user:
-    login_host: "{{ rds_db_endpoint }}"
+    login_host: "{{ rds_db_endpoint | regex_replace(':[0-9]+$', '') }}"
     login_port: "{{ rds_db_port }}"
     login_user: "{{ rds_db_user }}"
     login_password: "{{ rds_db_password }}"
@@ -30,10 +32,11 @@
     host: "%"
     priv: "{{ rds_wp_database }}.*:SELECT,INSERT,UPDATE,DELETE,CREATE,DROP,INDEX,ALTER,CREATE TEMPORARY TABLES,LOCK TABLES"
     state: present
+  ignore_errors: yes
 
 - name: Flush MySQL privileges
   ansible.builtin.mysql_query:
-    login_host: "{{ rds_db_endpoint }}"
+    login_host: "{{ rds_db_endpoint | regex_replace(':[0-9]+$', '') }}"
     login_port: "{{ rds_db_port }}"
     login_user: "{{ rds_db_user }}"
     login_password: "{{ rds_db_password }}"

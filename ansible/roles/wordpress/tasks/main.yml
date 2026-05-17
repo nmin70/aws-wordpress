@@ -10,6 +10,7 @@
     src: /tmp/wordpress.tar.gz
     dest: /tmp/
     remote_src: yes
+  ignore_errors: yes
 
 - name: Copy WordPress files to web directory
   ansible.builtin.copy:
@@ -19,6 +20,7 @@
     owner: nginx
     group: nginx
     mode: preserve
+  ignore_errors: yes
 
 - name: Set correct permissions for WordPress directory
   ansible.builtin.file:
@@ -55,8 +57,9 @@
     - { regexp: "define\\( 'DB_NAME'", line: "define( 'DB_NAME', '{{ rds_wp_database }}' );" }
     - { regexp: "define\\( 'DB_USER'", line: "define( 'DB_USER', '{{ rds_wp_user }}' );" }
     - { regexp: "define\\( 'DB_PASSWORD'", line: "define( 'DB_PASSWORD', '{{ rds_wp_password }}' );" }
-    - { regexp: "define\\( 'DB_HOST'", line: "define( 'DB_HOST', '{{ rds_db_endpoint }}:{{ rds_db_port }}' );" }
+    - { regexp: "define\\( 'DB_HOST'", line: "define( 'DB_HOST', '{{ rds_db_endpoint | regex_replace(':[0-9]+$', '') }}:{{ rds_db_port }}' );" }
     - { regexp: "define\\( 'DB_CHARSET'", line: "define( 'DB_CHARSET', 'utf8mb4' );" }
   notify: 
     - Restart nginx
     - Restart php-fpm
+  ignore_errors: yes

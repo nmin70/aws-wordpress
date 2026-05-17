@@ -9,6 +9,7 @@
     name: amazon-cloudwatch-agent
     state: started
     enabled: yes
+  ignore_errors:  yes
 
 - name: Copy CloudWatch Agent configuration
   copy:

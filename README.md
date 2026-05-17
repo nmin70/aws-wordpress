@@ -31,10 +31,21 @@ TerraformとAnsibleを使用して、AWS上にWordPressサイトを構築する�
 
 ### 1. 設定ファイルの準備
 
-- Terraform: `terraform/terraform.tfvars.example` と `terraform/vpc/terraform.tfvars.example` をコピーして `.tfvars` を作成。  
-必要に応じて `terraform/backend.tf` / `terraform/vpc/backend.tf` の state バケットやプロファイルを調整。
-- Ansible: `ansible/group_vars/all.example.yml` を `group_vars/all.yml` に、`ansible/vars/secret.yml.example` を `vars/secret.yml` にコピーして値を設定。
-- インベントリ: [ansible/inventories/inventories.yml](ansible/inventories/inventories.yml) の `ansible_host` にEC2インスタンスIDを入力。
+1. Terraform の変数ファイルを作成し、任意の値に設定します。
+
+```bash
+cp terraform/terraform.tfvars.example terraform/terraform.tfvars
+cp terraform/vpc/terraform.tfvars.example terraform/vpc/terraform.tfvars
+# 編集: terraform/terraform.tfvars の domain, aws_profile, project_tag などを設定
+```
+
+2. リモートステートを使う場合は `terraform/backend.tf` / `terraform/vpc/backend.tf` を確認してください。
+
+3. Ansible 側の `inventory` / `secret` は手動で準備する必要はありません。  
+   `terraform apply` 実行時に以下が自動生成されます（通常は編集不要）。
+
+   - `ansible/inventories/inventories.yml`
+   - `ansible/vars/secret.yml`
 
 ### 2. インフラのデプロイ (Terraform)
 
@@ -55,23 +66,12 @@ terraform apply
 
 ### 3. デプロイ後の設定
 
-Terraformのデプロイ完了後、Ansibleの設定ファイルを更新します。
+Terraform の `apply` 実行後、以下のファイルが自動生成されます（通常は編集不要です）：
 
-```bash
-# EC2インスタンスIDの取得
-aws ec2 describe-instances \
-  --filters "Name=tag:Name,Values=wordpress-ec2-*" \
-  --query 'Reservations[].Instances[].InstanceId' \
-  --output table
+- `ansible/inventories/inventories.yml`
+- `ansible/vars/secret.yml`
 
-# RDSエンドポイントの取得
-aws rds describe-db-instances \
-  --db-instance-identifier wordpress-rds \
-  --query 'DBInstances[0].Endpoint.Address' \
-  --output text
-```
-
-  取得した値を `ansible/inventories/inventories.yml`（インスタンスID）と `ansible/group_vars/all.yml`（RDSエンドポイント）に設定し、パスワードは `ansible/vars/secret.yml` に記入してください。
+必要があれば生成ファイルの内容を確認してください。
 
 ### 4. アプリケーションのデプロイ (Ansible)
 

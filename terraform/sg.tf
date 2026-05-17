@@ -1,13 +1,18 @@
+# ============================================================
+# Security groups and rules
+# ============================================================
+# ELB security group
 resource "aws_security_group" "elb" {
   name        = "elb-sg"
   description = "ELB security group"
   vpc_id      = data.terraform_remote_state.vpc.outputs.vpc.id
 
   tags = {
-    Name        = "wordpress-elb-sg"
+    Name = "${var.project_tag}-elb-sg"
   }
 }
 
+# ELB ingress rules
 resource "aws_vpc_security_group_ingress_rule" "elb_ingress_http" {
   security_group_id = aws_security_group.elb.id
   description       = "HTTP from internet"
@@ -16,7 +21,7 @@ resource "aws_vpc_security_group_ingress_rule" "elb_ingress_http" {
   ip_protocol       = "tcp"
   cidr_ipv4         = "0.0.0.0/0"
   tags = {
-    Name        = "elb-ingress-http"
+    Name = "${var.project_tag}-elb-ingress-http"
   }
 }
 
@@ -28,10 +33,11 @@ resource "aws_vpc_security_group_ingress_rule" "elb_ingress_https" {
   ip_protocol       = "tcp"
   cidr_ipv4         = "0.0.0.0/0"
   tags = {
-    Name        = "elb-ingress-https"
+    Name = "${var.project_tag}-elb-ingress-https"
   }
 }
 
+# ELB egress rules
 resource "aws_vpc_security_group_egress_rule" "elb_egress_http_to_app" {
   security_group_id            = aws_security_group.elb.id
   description                  = "HTTP to app"
@@ -40,21 +46,23 @@ resource "aws_vpc_security_group_egress_rule" "elb_egress_http_to_app" {
   ip_protocol                  = "tcp"
   referenced_security_group_id = aws_security_group.app.id
   tags = {
-    Name        = "elb-egress-app-sg"
+    Name = "${var.project_tag}-elb-egress-app-sg"
   }
 }
 
 
+# App security group
 resource "aws_security_group" "app" {
   name        = "app-sg"
   description = "App security group"
   vpc_id      = data.terraform_remote_state.vpc.outputs.vpc.id
 
   tags = {
-    Name        = "wordpress-app-sg"
+    Name = "${var.project_tag}-app-sg"
   }
 }
 
+# App ingress rules
 resource "aws_vpc_security_group_ingress_rule" "app_ingress_http" {
   security_group_id            = aws_security_group.app.id
   description                  = "HTTP from ELB"
@@ -63,30 +71,33 @@ resource "aws_vpc_security_group_ingress_rule" "app_ingress_http" {
   ip_protocol                  = "tcp"
   referenced_security_group_id = aws_security_group.elb.id
   tags = {
-    Name        = "app-ingress-http"
+    Name = "${var.project_tag}-app-ingress-http"
   }
 }
 
+# App egress rules
 resource "aws_vpc_security_group_egress_rule" "app_egress_allow_all" {
   security_group_id = aws_security_group.app.id
   description       = "Allow all outbound"
   ip_protocol       = "-1"
   cidr_ipv4         = "0.0.0.0/0"
   tags = {
-    Name        = "app-egress-allow-all"
+    Name = "${var.project_tag}-app-egress-allow-all"
   }
 }
 
+# RDS security group
 resource "aws_security_group" "rds" {
   name        = "rds-sg"
   description = "RDS security group"
   vpc_id      = data.terraform_remote_state.vpc.outputs.vpc.id
 
   tags = {
-    Name        = "wordpress-rds-sg"
+    Name = "${var.project_tag}-rds-sg"
   }
 }
 
+# RDS ingress rules
 resource "aws_vpc_security_group_ingress_rule" "rds_ingress" {
   security_group_id            = aws_security_group.rds.id
   description                  = "RDS from app"
@@ -95,17 +106,18 @@ resource "aws_vpc_security_group_ingress_rule" "rds_ingress" {
   ip_protocol                  = "tcp"
   referenced_security_group_id = aws_security_group.app.id
   tags = {
-    Name        = "rds-ingress-app-sg"
+    Name = "${var.project_tag}-rds-ingress-app-sg"
   }
 }
 
+# RDS egress rules
 resource "aws_vpc_security_group_egress_rule" "rds_egress_allow_all" {
   security_group_id = aws_security_group.rds.id
   description       = "Allow all outbound"
   ip_protocol       = "-1"
   cidr_ipv4         = "0.0.0.0/0"
   tags = {
-    Name        = "rds-egress-allow-all"
+    Name = "${var.project_tag}-rds-egress-allow-all"
   }
 }
 

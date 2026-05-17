@@ -1,22 +1,27 @@
+# ============================================================
+# Application Load Balancer resources
+# ============================================================
+# Load balancer
 resource "aws_lb" "alb" {
-  name               = "wordpress-alb"
+  name               = "${var.project_tag}-alb"
   load_balancer_type = "application"
 
-  internal           = false
+  internal        = false
   ip_address_type = "ipv4"
   subnets = [
-    data.terraform_remote_state.vpc.outputs.subnets.public["wordpress-public-subnet-1a"].id,
-    data.terraform_remote_state.vpc.outputs.subnets.public["wordpress-public-subnet-1c"].id
+    data.terraform_remote_state.vpc.outputs.subnets.public["${var.project_tag}-public-subnet-1a"].id,
+    data.terraform_remote_state.vpc.outputs.subnets.public["${var.project_tag}-public-subnet-1c"].id
   ]
-  security_groups    = [aws_security_group.elb.id]
+  security_groups = [aws_security_group.elb.id]
 
 
   tags = {
-    Name = "wordpress-alb"
+    Name = "${var.project_tag}-alb"
   }
 }
 
 
+# Listeners
 resource "aws_lb_listener" "http" {
   load_balancer_arn = aws_lb.alb.arn
   protocol          = "HTTP"
@@ -43,20 +48,21 @@ resource "aws_lb_listener" "https" {
     target_group_arn = aws_lb_target_group.alb-tg.arn
   }
 
-  ssl_policy        = "ELBSecurityPolicy-TLS13-1-2-2021-06"
-  certificate_arn   = aws_acm_certificate.cert.arn
+  ssl_policy      = "ELBSecurityPolicy-TLS13-1-2-2021-06"
+  certificate_arn = aws_acm_certificate.cert.arn
 
-  
+
 }
 
 
+# Target group
 resource "aws_lb_target_group" "alb-tg" {
-  name     = "wordpress-alb-tg"
-  target_type      = "instance"
-  protocol = "HTTP"
-  port     = 80
+  name        = "${var.project_tag}-alb-tg"
+  target_type = "instance"
+  protocol    = "HTTP"
+  port        = 80
 
-  ip_address_type = "ipv4"
+  ip_address_type  = "ipv4"
   protocol_version = "HTTP1"
 
   vpc_id = data.terraform_remote_state.vpc.outputs.vpc.id
@@ -73,10 +79,11 @@ resource "aws_lb_target_group" "alb-tg" {
   }
 
   tags = {
-    Name = "wordpress-alb-tg"
+    Name = "${var.project_tag}-alb-tg"
   }
 }
 
+# Target attachments
 resource "aws_alb_target_group_attachment" "alb-tg-attachment-1" {
   for_each = {
     "1" = aws_instance.ec2[0].id,

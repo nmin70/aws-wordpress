@@ -18,6 +18,7 @@
     name: php-fpm
     state: started
     enabled: true
+  ignore_errors:  yes
 
 - name: Create PHP-FPM socket directory
   ansible.builtin.file:

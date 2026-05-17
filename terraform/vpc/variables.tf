@@ -1,23 +1,51 @@
-variable "aws_profile" {
-  description = "AWS CLI profile name"
-  type        = string
-  default     = "menta"
-}
-
-variable "aws_region" {
-  description = "AWS region"
-  type        = string
-  default     = "us-east-1"
-}
-
+# ============================================================
+# Core
+# ============================================================
 variable "project_tag" {
-  description = "Default Project tag value"
+  description = "Project tag"
   type        = string
-  default     = "menta"
 }
 
-variable "state_bucket" {
-  description = "S3 bucket for Terraform remote state"
+# ============================================================
+# VPC
+# ============================================================
+variable "cidr_block" {
+  description = "VPC CIDR block"
   type        = string
-  default     = "tfstate-nmin-sandbox"
+}
+
+# ============================================================
+# Subnets
+# ============================================================
+variable "public_subnet_1a_cidr" {
+  description = "Public subnet CIDR in AZ 1a"
+  type        = string
+}
+
+variable "public_subnet_1c_cidr" {
+  description = "Public subnet CIDR in AZ 1c"
+  type        = string
+}
+
+variable "private_subnet_1a_cidr" {
+  description = "Private subnet CIDR in AZ 1a"
+  type        = string
+}
+
+variable "private_subnet_1c_cidr" {
+  description = "Private subnet CIDR in AZ 1c"
+  type        = string
+}
+
+# ============================================================
+# Availability zones
+# ============================================================
+variable "az_1a" {
+  description = "Availability Zone for 1a resources"
+  type        = string
+}
+
+variable "az_1c" {
+  description = "Availability Zone for 1c resources"
+  type        = string
 }
